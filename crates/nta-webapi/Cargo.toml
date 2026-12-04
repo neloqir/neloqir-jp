@@ -1,0 +1,28 @@
+[package]
+name = "nta-webapi"
+version = "0.1.0"
+description = "Client for Japan's National Tax Agency Web-APIs: corporate number system (法人番号システム Web-API v4) and qualified invoice issuer registry (適格請求書発行事業者公表システム Web-API v1)"
+readme = "README.md"
+keywords = ["japan", "houjin-bangou", "invoice", "nta", "api"]
+categories = ["api-bindings", "parser-implementations"]
+edition.workspace = true
+rust-version = "1.88"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+default = ["client"]
+## HTTP クライアント（ureq）。応答の解析と URL の組み立てだけ使う場合は無効にできます。
+client = ["dep:ureq"]
+
+[[example]]
+name = "lookup"
+required-features = ["client"]
+
+[dependencies]
+jp-corporate-number = { version = "0.1", path = "../jp-corporate-number" }
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }

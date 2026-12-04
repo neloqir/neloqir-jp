@@ -1,0 +1,15 @@
+[package]
+name = "jisx0213"
+version = "0.1.0"
+description = "Shift_JIS-2004, EUC-JIS-2004 and ISO-2022-JP-2004 (JIS X 0213:2004) encoder/decoder, verified against CPython for every code point and byte sequence"
+readme = "README.md"
+keywords = ["japanese", "encoding", "shift-jis", "jis-x-0213", "euc-jp"]
+categories = ["encoding", "internationalization"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+exclude = ["scripts/"]
+
+[dependencies]

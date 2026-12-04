@@ -1,0 +1,15 @@
+[package]
+name = "jp-kinsoku"
+version = "0.1.0"
+description = "Japanese line breaking with kinsoku shori (禁則処理, JIS X 4051 style): wrap text to a display width for receipts, terminals, PDFs and fixed-width layouts"
+readme = "README.md"
+keywords = ["japanese", "kinsoku", "line-breaking", "wrap", "text"]
+categories = ["text-processing", "internationalization"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+unicode-width = "0.2"

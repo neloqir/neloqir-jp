@@ -1,0 +1,2 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang,agency_phone
+NLQ,ネロキ交通,https://example.jp/,Asia/Tokyo,ja,098-000-0000

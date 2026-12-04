@@ -1,0 +1,15 @@
+[package]
+name = "jp-business-day"
+version = "0.1.0"
+description = "Japanese national holidays (祝日) computed from the Holiday Act, bank holidays and business-day arithmetic (n営業日後, 営業日数, 月末営業日)"
+readme = "README.md"
+keywords = ["japan", "holiday", "business-day", "calendar", "shukujitsu"]
+categories = ["date-and-time"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }

@@ -1,0 +1,5 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,zone_id,platform_code
+S1,ネロキ中央,26.2124,127.6792,1,,Z1,
+S1_1,ネロキ中央,26.2125,127.6793,0,S1,Z1,1
+S2,港前,26.2201,127.6730,0,,Z1,
+S3,大学北口,26.2450,127.7660,0,,Z2,

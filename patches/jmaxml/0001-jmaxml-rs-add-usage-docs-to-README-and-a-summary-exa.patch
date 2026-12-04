@@ -1,0 +1,166 @@
+From d79b4bb067afd88b7bde501d4fab83c2c241adf0 Mon Sep 17 00:00:00 2001
+From: neloqir-dev <dev@neloqir.example>
+Date: Thu, 3 Dec 2026 15:53:51 +0900
+Subject: [PATCH] jmaxml-rs: add usage docs to README and a summary example
+
+- Explain how to parse a report with Report::from_str and how the body
+  kind is detected from the Body namespace
+- Show how to walk meteorological warnings per area and serialize to JSON
+- Add examples/summary.rs, which prints the control/head fields and the
+  per-area warnings, including the new R06 warning telegrams (VPWW55-61)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RtFbznxrSc3stMHfZdEsEF
+---
+ jmaxml-rs/README.md           | 74 +++++++++++++++++++++++++++++++++++
+ jmaxml-rs/examples/summary.rs | 56 ++++++++++++++++++++++++++
+ 2 files changed, 130 insertions(+)
+ create mode 100644 jmaxml-rs/examples/summary.rs
+
+diff --git a/jmaxml-rs/README.md b/jmaxml-rs/README.md
+index 40e2c5e..3fcee88 100644
+--- a/jmaxml-rs/README.md
++++ b/jmaxml-rs/README.md
+@@ -1,3 +1,77 @@
+ # jmaxml-rs
+ 
+ Parse Japan Meteorological Agency's XML Format files
++
++[気象庁防災情報XMLフォーマット](https://xml.kishou.go.jp/)の電文を、型付きの Rust 構造体として読み込むライブラリです。気象庁が公開している XML スキーマからコード生成しています。
++
++A library for reading JMA (Japan Meteorological Agency) disaster-prevention XML messages into typed Rust structs, generated from the official XML schema.
++
++## Install
++
++```toml
++[dependencies]
++jmaxml = "0.3"
++```
++
++## Usage
++
++`Report` は `FromStr` を実装しています。電文の `Body` の名前空間から、気象・地震・火山のどれかを判別します。
++
++`Report` implements `FromStr`. The body kind (meteorology / seismology / volcanology) is detected from the namespace of the `Body` element.
++
++```rust,no_run
++use jmaxml::{Body, Report};
++use std::str::FromStr;
++
++let xml = std::fs::read_to_string("VPWW55.xml")?;
++let report = Report::from_str(&xml)?;
++
++println!("{}", report.control.title);      // 気象警報・注意報（Ｒ０６）（大雨）
++println!("{}", report.head.title);         // 宗谷地方大雨警報・注意報
++println!("{}", report.head.headline.text); // 見出し文
++
++if let Body::Meteorology(body) = &report.body {
++    for warning in &body.warnings {
++        for item in &warning.items {
++            let area = item.area.as_ref().map(|a| a.name.as_str());
++            let kinds: Vec<_> = item.kinds.iter().filter_map(|k| k.name.as_deref()).collect();
++            println!("{area:?}: {kinds:?}");
++        }
++    }
++}
++# Ok::<(), Box<dyn std::error::Error>>(())
++```
++
++### JSON
++
++構造体は `serde` の `Serialize` / `Deserialize` を実装しているので、そのまま JSON にできます。JSON の TypeScript 型宣言は [`jmaxml-json-types`](../jmaxml-json-types/) にあります。
++
++```rust,no_run
++# use jmaxml::Report;
++# use std::str::FromStr;
++# let report = Report::from_str("")?;
++let json = serde_json::to_string(&report)?;
++# Ok::<(), Box<dyn std::error::Error>>(())
++```
++
++## Example
++
++区域ごとの警報・注意報を一覧表示する例があります（R06 の新しい警報電文にも対応しています）。
++
++```sh
++cargo run --example summary -- ../assets/sample_xmls/15_16_03_241226_VPWW55.xml
++```
++
++```text
++情報名称: 気象警報・注意報（Ｒ０６）（大雨）
++編集官署: 稚内地方気象台
++標題:     宗谷地方大雨警報・注意報
++...
++[気象警報・注意報（市町村等）]
++  稚内市: レベル４大雨危険警報(発表)
++  猿払村: レベル３大雨警報(継続)
++```
++
++## License
++
++MIT OR Apache-2.0
+diff --git a/jmaxml-rs/examples/summary.rs b/jmaxml-rs/examples/summary.rs
+new file mode 100644
+index 0000000..8ae6c23
+--- /dev/null
++++ b/jmaxml-rs/examples/summary.rs
+@@ -0,0 +1,56 @@
++//! 気象庁防災情報XMLの電文を読み、概要を表示する例。
++//!
++//! ```sh
++//! cargo run --example summary -- ../assets/sample_xmls/15_16_03_241226_VPWW55.xml
++//! ```
++//!
++//! 気象警報・注意報（R06 を含む）の場合は、区域ごとの警報・注意報の種類と状態も表示します。
++
++use jmaxml::{Body, Report};
++use std::str::FromStr;
++
++fn main() -> Result<(), Box<dyn std::error::Error>> {
++    let path = std::env::args()
++        .nth(1)
++        .ok_or("usage: summary <path/to/jma.xml>")?;
++    let xml = std::fs::read_to_string(&path)?;
++    let report = Report::from_str(&xml)?;
++
++    println!("情報名称: {}", report.control.title);
++    println!("編集官署: {}", report.control.editorial_office);
++    println!("標題:     {}", report.head.title);
++    println!("発表時刻: {}", report.head.report_date_time);
++    println!("情報形態: {}", report.head.info_type);
++    let headline = report.head.headline.text.trim();
++    if !headline.is_empty() {
++        println!("見出し:   {headline}");
++    }
++
++    match &report.body {
++        Body::Meteorology(body) => {
++            for warning in &body.warnings {
++                println!("\n[{}]", warning.ty);
++                for item in &warning.items {
++                    let area = item.area.as_ref().map_or("(区域なし)", |a| a.name.as_str());
++                    let kinds: Vec<String> = item
++                        .kinds
++                        .iter()
++                        .filter_map(|k| {
++                            let name = k.name.as_deref()?;
++                            Some(match k.status.as_deref() {
++                                Some(status) => format!("{name}({status})"),
++                                None => name.to_string(),
++                            })
++                        })
++                        .collect();
++                    if !kinds.is_empty() {
++                        println!("  {area}: {}", kinds.join("、"));
++                    }
++                }
++            }
++        }
++        Body::Seismology(_) => println!("\n（地震・津波の電文）"),
++        Body::Volcanology(_) => println!("\n（火山の電文）"),
++    }
++    Ok(())
++}
+-- 
+2.43.0
+

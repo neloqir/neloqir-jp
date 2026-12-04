@@ -1,0 +1,27 @@
+[package]
+name = "elaws"
+version = "0.1.0"
+description = "Client for the e-Gov Law API v2 (法令API Version2, デジタル庁) and a parser for the Japanese standard law XML (法令標準XML)"
+readme = "README.md"
+keywords = ["japan", "law", "e-gov", "legal", "xml"]
+categories = ["api-bindings", "parser-implementations"]
+edition.workspace = true
+rust-version = "1.88"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[features]
+default = ["client"]
+## HTTP クライアント（ureq）。XML パーサーだけ使う場合は無効にできます。
+client = ["dep:ureq"]
+
+[dependencies]
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }
+
+[[example]]
+name = "fetch_article"
+required-features = ["client"]
