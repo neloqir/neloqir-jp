@@ -54,3 +54,7 @@ println!("{}", r.announcement.first().is_some_and(|a| a.is_registered()));
 ## ライセンス
 
 MIT または Apache-2.0。
+
+## 注意
+
+このライブラリを使ったサービスの内容は、国税庁によって保証されたものではありません。
